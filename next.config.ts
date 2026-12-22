@@ -18,8 +18,9 @@ const isStatic = process.env.BUILD_TARGET === "static";
  * en un hosting en la raíz del dominio va vacío.
  */
 const rawBasePath = (process.env.BASE_PATH ?? "").trim();
+// `.` significa dominio raíz (usuario.github.io), no la ruta literal `/.`.
 const basePath =
-  rawBasePath && rawBasePath !== "/"
+  rawBasePath && rawBasePath !== "/" && rawBasePath !== "."
     ? `/${rawBasePath.replace(/^\/+|\/+$/g, "")}`
     : "";
 

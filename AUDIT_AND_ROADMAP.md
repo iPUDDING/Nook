@@ -451,7 +451,7 @@ Actualizado el mismo día: lo que ya entró, con su número medido.
 | Q5 frontera de error | ✅ 0.67.0 | pantalla de rescate con respaldo; 10 comprobaciones |
 | Q7 ESLint + CI | ✅ 0.67.0 | 0 errores; 33 imports muertos y un `case` sin `break` corregidos |
 | Q8 suites sin reloj | ✅ 0.67.0 | «Mis tareas» ya no depende del calendario |
-| Q9 conteos automáticos | ✅ 0.67.0 | `test-results/ultima-corrida.json`; README: 1.760 / 87 |
+| Q9 conteos automáticos | ✅ 0.67.0 | `test-results/ultima-corrida.json`; README: 1.763 / 87 |
 | Q10 metadatos honestos | ✅ 0.68.0 | título/description ya dicen local y sin agentes; se actualizó el manifiesto, keywords y Open Graph |
 | Q4 service worker | 🟡 0.69.0 | registro y shell cacheado; navegación offline no pasó Playwright, no se anuncia como lista |
 | Q6 y E3 móvil | ⏳ | 178 de 212 controles a 390 px miden < 24×24 px |

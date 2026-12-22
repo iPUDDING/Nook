@@ -49,4 +49,22 @@ if (result.status !== 0) {
   process.exit(result.status ?? 1);
 }
 
+// Next prefija sus chunks con basePath, pero deja manifest.webmanifest y URLs
+// de metadata públicas en la raíz. Reescribimos sólo los recursos del manifiesto
+// en el artefacto final para que la PWA funcione bajo /<repo> en GitHub Pages.
+const rutaManifest = path.join(raiz, "out", "manifest.webmanifest");
+if (fs.existsSync(rutaManifest)) {
+  const baseRaw = (process.env.BASE_PATH ?? "").trim();
+  const prefijo = baseRaw && baseRaw !== "." && baseRaw !== "/"
+    ? `/${baseRaw.replace(/^\/+|\/+$/g, "")}`
+    : "";
+  const manifest = JSON.parse(fs.readFileSync(rutaManifest, "utf8"));
+  if (prefijo) {
+    manifest.start_url = `${prefijo}/`;
+    manifest.scope = `${prefijo}/`;
+    for (const icono of manifest.icons ?? []) icono.src = `${prefijo}/icono.svg`;
+    fs.writeFileSync(rutaManifest, `${JSON.stringify(manifest, null, 2)}\n`);
+  }
+}
+
 console.log("\n✔ Sitio estático generado en ./out");

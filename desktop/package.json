@@ -1,7 +1,7 @@
 {
   "name": "nook-desktop",
   "productName": "Nook",
-  "version": "0.69.0",
+  "version": "0.70.0",
   "description": "Nook — espacio de trabajo personal: notas, lectura en voz alta, mapas mentales y Pomodoro.",
   "author": "Nook",
   "license": "MIT",
@@ -10,8 +10,8 @@
   "scripts": {
     "web": "node scripts/build-web.mjs",
     "start": "npm run web && electron .",
-    "build:win": "npm run web && electron-builder --win portable nsis --x64",
-    "build:linux": "npm run web && electron-builder --linux dir"
+    "build:win": "npm run web && electron-builder --win portable nsis --x64 --publish never",
+    "build:linux": "npm run web && electron-builder --linux dir --publish never"
   },
   "devDependencies": {
     "electron": "38.2.2",

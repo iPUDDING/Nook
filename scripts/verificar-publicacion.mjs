@@ -63,12 +63,20 @@ check("release: se dispara con tags v*", /tags:\s*\['v\*'\]/.test(release));
 check("release: compila el .exe de Windows", /windows-latest/.test(release) && /build:win/.test(release));
 check("release: adjunta los archivos a la Release", /action-gh-release/.test(release) && /fail_on_unmatched_files:\s*true/.test(release));
 check("release: el .exe sale sin firma (no promete certificado)", /CSC_IDENTITY_AUTO_DISCOVERY:\s*'false'/.test(release));
+const desktopPackage = JSON.parse(leer("desktop/package.json"));
+check("electron-builder no intenta publicar artefactos implícitamente", ["build:win", "build:linux"].every((nombre) => /--publish never/.test(desktopPackage.scripts[nombre])));
 
 const pages = leer(".github/workflows/pages.yml");
 check("pages: publica desde Actions", /upload-pages-artifact/.test(pages) && /deploy-pages/.test(pages));
 check("pages: usa el nombre del repo como basePath", /vars\.BASE_PATH/.test(pages) && /repository\.name/.test(pages));
 check("pages: saltea Jekyll", /\.nojekyll/.test(pages));
 check("pages: pide los permisos que necesita", /pages:\s*write/.test(pages) && /id-token:\s*write/.test(pages));
+check(
+  "pages: exporta PWA y metadata con basePath",
+  leer("scripts/export-static.mjs").includes("manifest.scope =") &&
+    leer("app/layout.tsx").includes('rutaPublica("/manifest.webmanifest")'),
+);
+check("pages: BASE_PATH punto significa raíz de dominio", leer("next.config.ts").includes('rawBasePath !== "."'));
 
 const ci = leer(".github/workflows/ci.yml");
 check("ci: verifica tipos antes de compilar", /tsc --noEmit/.test(ci));

@@ -4,6 +4,22 @@ Todas las versiones notables del proyecto. Formato basado en
 [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y
 [versionado semántico](https://semver.org/lang/es/).
 
+## [0.70.0] — 2026-11-26
+
+Ola 54: **reparación del empaquetado y diagnóstico Pages**.
+
+- electron-builder usa `--publish never` al generar binarios Windows y Linux:
+  compilar no inicia una publicación implícita ni requiere `GH_TOKEN`.
+- El export de Pages con `/Nook` prefija metadata e íconos; `manifest.webmanifest`
+  ahora tiene `scope`, `start_url` e ícono bajo la ruta del proyecto. `BASE_PATH=.`
+  se interpreta como raíz de dominio, no como `/.`.
+- La suite de publicación protege esta decisión para que no se pierda en un cambio
+  futuro.
+- El 404 de `configure-pages` requiere habilitar Pages en Settings como admin; no
+  se agregó una auto-habilitación con token de permisos elevados.
+- Los errores Python/macOS/Linux/CSP que mencionó Copilot no existen en el árbol y
+  workflows de este checkout; ver `docs/reparacion-github-actions-0.70.0.md`.
+
 ## [0.69.0] — 2026-11-26
 
 Ola 53: service worker inicial y barrera explícita de axe en CI.

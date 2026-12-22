@@ -606,7 +606,7 @@ El portable queda en `desktop/release/Nook-<versión>-portable.exe` y adentro ll
 
 ## Verificación automática
 
-Hay **1760 comprobaciones en 87 suites** (ese número lo escribe el propio runner en
+Hay **1763 comprobaciones en 87 suites** (ese número lo escribe el propio runner en
 `test-results/ultima-corrida.json` al terminar: antes se copiaba a mano y quedaba
 viejo), cada una contra el sitio estático ya
 compilado (se sirve `out/` en el puerto 4321), más `verificar-portable.mjs`, que
@@ -795,9 +795,12 @@ El resumen, porque son cuatro piezas:
 1. **Repo público** en `github.com/iPUDDING/Nook` (Pages y las Releases no se
    publican en repos privados con cuenta gratuita).
 2. **Push a `main`** → corre `build` (tipos + build + **las 87 suites** en CI).
-3. **Settings → Pages → Source: `GitHub Actions`**, una sola vez → la demo queda
-   en <https://ipudding.github.io/Nook/>.
-4. **Tag `v0.69.0`** (`git tag v0.69.0 && git push origin v0.69.0`) → el workflow
+3. **Settings → Pages → Source: `GitHub Actions`**, una sola vez. Si Actions dice
+   `Get Pages site failed` (404), Pages todavía no está habilitado: `configure-pages`
+   usa `GITHUB_TOKEN` y no puede crear el sitio por sí solo. Habilitalo como admin
+   del repo; no hace falta guardar un `GH_TOKEN` para el deploy → la demo queda en
+   <https://ipudding.github.io/Nook/>.
+4. **Tag `v0.70.0`** (`git tag v0.70.0 && git push origin v0.70.0`) → el workflow
    `release` compila el `.exe` en Windows y lo adjunta a
    [Releases](https://github.com/iPUDDING/Nook/releases/latest). **Ese es el
    enlace que se comparte.**
