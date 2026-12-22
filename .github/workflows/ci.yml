@@ -1,0 +1,112 @@
+name: build
+
+# Compila en cada push y en cada pull request: si el build de Next falla,
+# GitHub te lo dice antes de que lo descubras en producción.
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias (bloqueadas por package-lock)
+        run: npm ci
+
+      - name: Verificar tipos
+        run: npx tsc --noEmit
+
+      # Hasta la 0.67.0 este paso no existía y `npm run lint` era `next lint`: en
+      # Next 15.5 eso abre un asistente interactivo, o sea que en CI se hubiera
+      # quedado esperando una respuesta en vez de revisar el código. Ahora es
+      # ESLint con configuración propia (`eslint.config.mjs`).
+      - name: Revisar el código (ESLint)
+        run: npm run lint
+
+      - name: Build de producción
+        run: npm run build
+
+      # Genera out/ y lo empaqueta. Se sube un .zip y no la carpeta .next porque
+      # upload-artifact IGNORA los archivos/dirs que empiezan con punto desde la
+      # v4.4: subir ".next" produce "No files were found with the provided path".
+      - name: Sitio estático descargable
+        run: |
+          npm run build:static
+          cd out
+          zip -qr ../nook-web.zip .
+          cd ..
+          ls -lh nook-web.zip
+
+      - name: Publicar el artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: nook-web
+          path: nook-web.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  # Las suites de verificación existían pero no corrían en ningún lado: un cambio
+  # podía romper el editor, la suscripción o el saneo de HTML sin que nadie se
+  # enterara hasta abrir el .exe. Este job monta el sitio estático y las corre.
+  e2e:
+    # 87 suites de Playwright de a una: en un runner de GitHub tarda bastante más
+    # que en una máquina local. 90 minutos de margen y no 360 (el máximo) para
+    # que un cuelgue se note rápido.
+    timeout-minutes: 90
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Instalar Chromium de Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Generar el sitio estático
+        run: npm run build:static
+
+      - name: Servir out/ en 4321
+        run: |
+          python3 -m http.server 4321 --bind 127.0.0.1 --directory out &
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:4321 >/dev/null && break
+            sleep 1
+          done
+
+      # Antes acá había una lista escrita a mano con 15 de las 85 suites: un
+      # verde de CI no probaba nada. El runner las descubre solo, así que una
+      # suite nueva entra en CI sin tocar este archivo. La lockfile se saltea
+      # porque depende del registro de npm y ya la cubre el `npm ci` de arriba.
+      - name: Verificaciones (todas las suites)
+        run: node scripts/correr-suites.mjs http://127.0.0.1:4321 --sin-lockfile
+
+      # Mantiene las cinco pantallas axe como una barrera explícita: si una
+      # futura exclusión del runner las omite, CI igual no deja pasar el cambio.
+      - name: Accesibilidad (axe-core)
+        run: node scripts/verificar-accesibilidad.mjs http://127.0.0.1:4321
+
+      - name: Capturas y logs si algo falla
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fallo-e2e
+          path: |
+            test-results/
+            *.log
+          if-no-files-found: ignore
+          retention-days: 7

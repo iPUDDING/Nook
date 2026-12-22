@@ -1,0 +1,20 @@
+{
+  "name": "Nook",
+  "short_name": "Nook",
+  "description": "Workspace personal local y offline: páginas, editor de bloques y bases de datos en este dispositivo. Sin nube ni cuenta obligatoria.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "lang": "es",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/icono.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

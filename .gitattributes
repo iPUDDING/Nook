@@ -1,2 +1,18 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Normaliza los finales de línea: el repo se edita en Linux y en Windows, y sin esto
+# cada guardado desde Windows aparece como si hubiera cambiado el archivo entero
+# (CRLF ↔ LF). Los binarios no se tocan.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.exe binary
+
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
